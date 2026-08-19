@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go Notes MCP - Architecture Portfolio</title>
+  <style>
+    * { box-sizing: border-box; }
+    @page { size: 13.333in 7.5in; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #020617; }
+    body { font-family: "Segoe UI", Tahoma, sans-serif; color: #f8fafc; }
+    .sheet {
+      width: 1280px;
+      height: 720px;
+      padding: 34px 44px 24px;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      background:
+        radial-gradient(circle at 92% 4%, rgba(34, 211, 238, .10), transparent 27%),
+        radial-gradient(circle at 2% 98%, rgba(167, 139, 250, .08), transparent 24%),
+        #020617;
+    }
+    .sheet:last-child { page-break-after: auto; }
+    .topline { display: flex; align-items: flex-start; justify-content: space-between; height: 76px; }
+    .topline > div:first-child { min-width: 0; flex: 1 1 auto; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: #22d3ee; font: 700 12px/1 "Segoe UI", Tahoma, sans-serif; letter-spacing: .14em; white-space: nowrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #22d3ee; box-shadow: 0 0 18px rgba(34,211,238,.75); }
+    h1 { margin: 9px 0 0; font-size: 28px; line-height: 1.08; letter-spacing: -.025em; }
+    .subtitle { margin: 7px 0 0; color: #94a3b8; font-size: 13px; }
+    .page-no { color: #475569; font: 700 14px/1 "Segoe UI", Tahoma, sans-serif; letter-spacing: .08em; padding-top: 4px; flex: 0 0 120px; text-align: right; white-space: nowrap; }
+    .diagram {
+      height: 478px;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, .62);
+      box-shadow: 0 22px 60px rgba(0,0,0,.22);
+    }
+    svg { display: block; width: 100%; height: 100%; }
+    svg text { font-family: "Segoe UI", Tahoma, sans-serif; }
+    .t-title { fill: #f8fafc; font-size: 15px; font-weight: 700; }
+    .t-sub { fill: #94a3b8; font-size: 11px; }
+    .t-small { fill: #64748b; font-size: 10px; }
+    .t-label { fill: #cbd5e1; font-size: 11px; font-weight: 600; }
+    .t-mono { fill: #cbd5e1; font: 600 11px "Cascadia Mono", Consolas, monospace; }
+    .ext { fill: rgba(30,41,59,.72); stroke: #94a3b8; stroke-width: 1.5; }
+    .front { fill: rgba(8,51,68,.62); stroke: #22d3ee; stroke-width: 1.5; }
+    .back { fill: rgba(6,78,59,.58); stroke: #34d399; stroke-width: 1.5; }
+    .data { fill: rgba(76,29,149,.58); stroke: #a78bfa; stroke-width: 1.5; }
+    .security { fill: rgba(136,19,55,.50); stroke: #fb7185; stroke-width: 1.5; }
+    .infra { fill: rgba(120,53,15,.46); stroke: #fbbf24; stroke-width: 1.5; }
+    .opaque { fill: #0f172a; }
+    .layer { fill: rgba(15,23,42,.34); stroke: #334155; stroke-width: 1; stroke-dasharray: 6 5; }
+    .line { fill: none; stroke: #64748b; stroke-width: 1.8; }
+    .line-cyan { fill: none; stroke: #22d3ee; stroke-width: 1.8; }
+    .line-green { fill: none; stroke: #34d399; stroke-width: 1.8; }
+    .line-purple { fill: none; stroke: #a78bfa; stroke-width: 1.8; }
+    .line-red { fill: none; stroke: #fb7185; stroke-width: 1.6; stroke-dasharray: 5 4; }
+    .insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; height: 67px; }
+    .insight { border: 1px solid #1e293b; border-radius: 11px; padding: 10px 13px; background: rgba(15,23,42,.54); }
+    .insight b { display: block; color: #e2e8f0; font-size: 11px; margin-bottom: 3px; }
+    .insight span { color: #64748b; font-size: 10px; line-height: 1.25; }
+    .accent-cyan { border-left: 3px solid #22d3ee; }
+    .accent-green { border-left: 3px solid #34d399; }
+    .accent-purple { border-left: 3px solid #a78bfa; }
+    .accent-amber { border-left: 3px solid #fbbf24; }
+    .accent-red { border-left: 3px solid #fb7185; }
+    footer { display: flex; justify-content: space-between; margin-top: 10px; color: #334155; font: 600 9px/1 "Segoe UI", Tahoma, sans-serif; letter-spacing: .06em; }
+    @media print {
+      html, body { width: 1280px; }
+      .sheet { break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 01: HIGH-LEVEL SYSTEM ARCHITECTURE -->
+  <section class="sheet">
+    <header class="topline">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>GO NOTES MCP / ARCHITECTURE</div>
+        <h1>High-Level System Architecture</h1>
+        <p class="subtitle">สอง transport adapters ใช้ application core และ business rules ชุดเดียวกัน</p>
+      </div>
+      <div class="page-no">01 / 05</div>
+    </header>
+    <div class="diagram">
+      <svg viewBox="0 0 1184 478" role="img" aria-label="Go Notes MCP high-level architecture">
+        <defs>
+          <pattern id="grid1" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern>
+          <marker id="a1" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#64748b"/></marker>
+          <marker id="c1" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#22d3ee"/></marker>
+          <marker id="g1" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#34d399"/></marker>
+          <marker id="p1" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#a78bfa"/></marker>
+        </defs>
+        <rect width="1184" height="478" fill="url(#grid1)"/>
+
+        <!-- arrows are drawn first so they stay behind nodes -->
+        <path d="M168 146H258" class="line-cyan" marker-end="url(#c1)"/>
+        <path d="M168 318H258" class="line-cyan" marker-end="url(#c1)"/>
+        <path d="M430 146H506Q526 146 526 166V219" class="line-green" marker-end="url(#g1)"/>
+        <path d="M430 318H506Q526 318 526 298V245" class="line-green" marker-end="url(#g1)"/>
+        <path d="M664 232H746" class="line-green" marker-end="url(#g1)"/>
+        <path d="M888 232H964" class="line-purple" marker-end="url(#p1)"/>
+        <path d="M586 286V314" class="line-green" marker-end="url(#g1)"/>
+        <path d="M898 356H1046V282" class="line-red" marker-end="url(#p1)"/>
+
+        <!-- layer boundaries -->
+        <rect x="24" y="44" width="164" height="362" rx="14" class="layer"/>
+        <text x="38" y="64" fill="#94a3b8" font-size="10" font-weight="700">EXTERNAL</text>
+        <rect x="232" y="44" width="224" height="362" rx="14" class="layer"/>
+        <text x="246" y="64" fill="#22d3ee" font-size="10" font-weight="700">TRANSPORT ADAPTERS</text>
+        <rect x="482" y="44" width="208" height="362" rx="14" class="layer"/>
+        <text x="496" y="64" fill="#34d399" font-size="10" font-weight="700">APPLICATION + DOMAIN</text>
+        <rect x="716" y="44" width="444" height="362" rx="14" class="layer"/>
+        <text x="730" y="64" fill="#a78bfa" font-size="10" font-weight="700">INFRASTRUCTURE</text>
+
+        <!-- external -->
+        <rect x="48" y="102" width="120" height="88" rx="10" class="opaque"/><rect x="48" y="102" width="120" height="88" rx="10" class="ext"/>
+        <circle cx="108" cy="128" r="12" fill="rgba(34,211,238,.16)" stroke="#22d3ee"/>
+        <text x="108" y="158" text-anchor="middle" class="t-title">Codex / AI</text><text x="108" y="175" text-anchor="middle" class="t-sub">AI Host</text>
+        <rect x="48" y="274" width="120" height="88" rx="10" class="opaque"/><rect x="48" y="274" width="120" height="88" rx="10" class="ext"/>
+        <rect x="96" y="295" width="24" height="16" rx="2" fill="none" stroke="#94a3b8"/><line x1="100" y1="316" x2="116" y2="316" stroke="#94a3b8"/>
+        <text x="108" y="334" text-anchor="middle" class="t-title">HTTP Client</text><text x="108" y="351" text-anchor="middle" class="t-sub">PowerShell / App</text>
+
+        <!-- adapters -->
+        <rect x="258" y="102" width="172" height="88" rx="10" class="opaque"/><rect x="258" y="102" width="172" height="88" rx="10" class="front"/>
+        <text x="344" y="133" text-anchor="middle" class="t-title">MCP Adapter</text><text x="344" y="153" text-anchor="middle" class="t-mono">cmd/mcp · stdio</text><text x="344" y="172" text-anchor="middle" class="t-small">4 tools · structured I/O</text>
+        <rect x="258" y="274" width="172" height="88" rx="10" class="opaque"/><rect x="258" y="274" width="172" height="88" rx="10" class="front"/>
+        <text x="344" y="305" text-anchor="middle" class="t-title">HTTP Adapter</text><text x="344" y="325" text-anchor="middle" class="t-mono">cmd/api · :8080</text><text x="344" y="344" text-anchor="middle" class="t-small">REST handlers + JSON</text>
+
+        <!-- core -->
+        <rect x="508" y="178" width="156" height="108" rx="11" class="opaque"/><rect x="508" y="178" width="156" height="108" rx="11" class="back"/>
+        <text x="586" y="208" text-anchor="middle" class="t-title">Note Service</text><text x="586" y="229" text-anchor="middle" class="t-sub">Use cases / orchestration</text>
+        <line x1="530" y1="242" x2="642" y2="242" stroke="#166534"/>
+        <text x="586" y="261" text-anchor="middle" fill="#34d399" font-size="10">Create · List · Update · Delete</text>
+        <rect x="510" y="316" width="152" height="60" rx="9" class="opaque"/><rect x="510" y="316" width="152" height="60" rx="9" fill="rgba(6,78,59,.32)" stroke="#34d399"/>
+        <text x="586" y="342" text-anchor="middle" class="t-label">Note Entity</text><text x="586" y="360" text-anchor="middle" class="t-small">Validation + invariants</text>
+
+        <!-- infrastructure -->
+        <rect x="746" y="184" width="142" height="96" rx="10" class="opaque"/><rect x="746" y="184" width="142" height="96" rx="10" class="data"/>
+        <text x="817" y="213" text-anchor="middle" class="t-title">Repository</text><text x="817" y="233" text-anchor="middle" class="t-sub">Domain interface</text><text x="817" y="254" text-anchor="middle" fill="#a78bfa" font-size="10">DIP boundary</text>
+        <rect x="964" y="184" width="164" height="96" rx="10" class="opaque"/><rect x="964" y="184" width="164" height="96" rx="10" class="data"/>
+        <text x="1046" y="213" text-anchor="middle" class="t-title">PostgreSQL</text><text x="1046" y="233" text-anchor="middle" class="t-sub">pgxpool repository</text><text x="1046" y="254" text-anchor="middle" fill="#a78bfa" font-size="10">notes table</text>
+        <rect x="746" y="326" width="152" height="60" rx="9" class="opaque"/><rect x="746" y="326" width="152" height="60" rx="9" class="infra"/>
+        <text x="822" y="351" text-anchor="middle" class="t-label">Migration Runner</text><text x="822" y="369" text-anchor="middle" class="t-small">go:embed + versions</text>
+
+        <text x="208" y="139" text-anchor="middle" class="t-small">MCP</text><text x="208" y="311" text-anchor="middle" class="t-small">HTTP</text>
+        <text x="706" y="222" text-anchor="middle" class="t-small">interface</text><text x="926" y="222" text-anchor="middle" class="t-small">SQL</text>
+      </svg>
+    </div>
+    <div class="insights">
+      <div class="insight accent-cyan"><b>ONE CORE, TWO ADAPTERS</b><span>HTTP และ MCP แชร์ use cases เดียวกัน ไม่มี business logic ซ้ำ</span></div>
+      <div class="insight accent-green"><b>SOLID BOUNDARY</b><span>Service พึ่ง Repository interface ไม่พึ่ง PostgreSQL โดยตรง</span></div>
+      <div class="insight accent-purple"><b>COMPOSITION ROOT</b><span>internal/app ประกอบ config, migration, repository และ service ตอน startup</span></div>
+    </div>
+    <footer><span>GO NOTES MCP · PORTFOLIO</span><span>QUESTION: “ระบบแบ่ง layer ยังไง?”</span></footer>
+  </section>
+
+  <!-- 02: BUSINESS FLOW -->
+  <section class="sheet">
+    <header class="topline">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>BUSINESS JOURNEY / GO NOTES MCP</div>
+        <h1>Business Flow — Create a Note with AI</h1>
+        <p class="subtitle">จากภาษาธรรมชาติของผู้ใช้ สู่ข้อมูลที่บันทึกและผลลัพธ์ที่ตรวจสอบได้</p>
+      </div>
+      <div class="page-no">PAGE 02</div>
+    </header>
+    <div class="diagram">
+      <svg viewBox="0 0 1184 478" role="img" aria-label="Business flow for creating a note through AI and MCP">
+        <defs>
+          <pattern id="grid2" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern>
+          <marker id="a2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#64748b"/></marker>
+          <marker id="r2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#fb7185"/></marker>
+        </defs>
+        <rect width="1184" height="478" fill="url(#grid2)"/>
+        <!-- lane separators -->
+        <line x1="210" y1="36" x2="210" y2="442" stroke="#1e293b"/><line x1="430" y1="36" x2="430" y2="442" stroke="#1e293b"/><line x1="650" y1="36" x2="650" y2="442" stroke="#1e293b"/><line x1="896" y1="36" x2="896" y2="442" stroke="#1e293b"/>
+        <!-- flow arrows first -->
+        <path d="M176 149H254" class="line" marker-end="url(#a2)"/><path d="M398 149H474" class="line" marker-end="url(#a2)"/>
+        <path d="M618 149H694" class="line" marker-end="url(#a2)"/><path d="M862 149H940" class="line" marker-end="url(#a2)"/>
+        <path d="M1010 192V264H820" class="line" marker-end="url(#a2)"/><path d="M748 308H618" class="line" marker-end="url(#a2)"/>
+        <path d="M520 352V397H320" class="line" marker-end="url(#a2)"/>
+        <path d="M758 190V216" class="line-red" marker-end="url(#r2)"/>
+
+        <!-- lane names -->
+        <text x="105" y="55" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">USER</text>
+        <text x="320" y="55" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">CODEX / AI HOST</text>
+        <text x="540" y="55" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">MCP ADAPTER</text>
+        <text x="773" y="55" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">GO APPLICATION</text>
+        <text x="1030" y="55" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">POSTGRESQL</text>
+
+        <!-- steps -->
+        <rect x="34" y="102" width="142" height="90" rx="10" class="opaque"/><rect x="34" y="102" width="142" height="90" rx="10" class="ext"/>
+        <circle cx="56" cy="122" r="11" fill="#334155"/><text x="56" y="126" text-anchor="middle" fill="white" font-size="10" font-weight="700">1</text>
+        <text x="105" y="134" text-anchor="middle" class="t-title">Ask in Thai</text><text x="105" y="157" text-anchor="middle" class="t-sub">“สร้าง Note ชื่อ</text><text x="105" y="174" text-anchor="middle" class="t-sub">Learn Go”</text>
+
+        <rect x="254" y="102" width="144" height="90" rx="10" class="opaque"/><rect x="254" y="102" width="144" height="90" rx="10" class="front"/>
+        <circle cx="276" cy="122" r="11" fill="#0e7490"/><text x="276" y="126" text-anchor="middle" fill="white" font-size="10" font-weight="700">2</text>
+        <text x="326" y="136" text-anchor="middle" class="t-title">Choose Tool</text><text x="326" y="159" text-anchor="middle" class="t-mono">create_note</text><text x="326" y="176" text-anchor="middle" class="t-small">structured arguments</text>
+
+        <rect x="474" y="102" width="144" height="90" rx="10" class="opaque"/><rect x="474" y="102" width="144" height="90" rx="10" class="front"/>
+        <circle cx="496" cy="122" r="11" fill="#0e7490"/><text x="496" y="126" text-anchor="middle" fill="white" font-size="10" font-weight="700">3</text>
+        <text x="546" y="136" text-anchor="middle" class="t-title">Map Input</text><text x="546" y="159" text-anchor="middle" class="t-mono">CreateNoteInput</text><text x="546" y="176" text-anchor="middle" class="t-small">title + content</text>
+
+        <rect x="694" y="102" width="168" height="90" rx="10" class="opaque"/><rect x="694" y="102" width="168" height="90" rx="10" class="back"/>
+        <circle cx="716" cy="122" r="11" fill="#047857"/><text x="716" y="126" text-anchor="middle" fill="white" font-size="10" font-weight="700">4</text>
+        <text x="778" y="135" text-anchor="middle" class="t-title">Validate Domain</text><text x="778" y="158" text-anchor="middle" class="t-sub">title required · max 200</text><text x="778" y="176" text-anchor="middle" class="t-sub">content max 10,000</text>
+
+        <rect x="940" y="102" width="144" height="90" rx="10" class="opaque"/><rect x="940" y="102" width="144" height="90" rx="10" class="data"/>
+        <circle cx="962" cy="122" r="11" fill="#7c3aed"/><text x="962" y="126" text-anchor="middle" fill="white" font-size="10" font-weight="700">5</text>
+        <text x="1012" y="136" text-anchor="middle" class="t-title">Persist</text><text x="1012" y="159" text-anchor="middle" class="t-mono">INSERT ... RETURNING</text><text x="1012" y="176" text-anchor="middle" class="t-small">generated ID</text>
+
+        <rect x="748" y="264" width="168" height="88" rx="10" class="opaque"/><rect x="748" y="264" width="168" height="88" rx="10" class="back"/>
+        <circle cx="770" cy="284" r="11" fill="#047857"/><text x="770" y="288" text-anchor="middle" fill="white" font-size="10" font-weight="700">6</text>
+        <text x="832" y="298" text-anchor="middle" class="t-title">Return Note</text><text x="832" y="321" text-anchor="middle" class="t-mono">{ id, title, content }</text><text x="832" y="338" text-anchor="middle" class="t-small">structured result</text>
+
+        <rect x="474" y="264" width="144" height="88" rx="10" class="opaque"/><rect x="474" y="264" width="144" height="88" rx="10" class="front"/>
+        <circle cx="496" cy="284" r="11" fill="#0e7490"/><text x="496" y="288" text-anchor="middle" fill="white" font-size="10" font-weight="700">7</text>
+        <text x="546" y="298" text-anchor="middle" class="t-title">Tool Result</text><text x="546" y="321" text-anchor="middle" class="t-sub">MCP response</text><text x="546" y="338" text-anchor="middle" class="t-small">machine-readable</text>
+
+        <rect x="254" y="370" width="196" height="58" rx="9" class="opaque"/><rect x="254" y="370" width="196" height="58" rx="9" class="ext"/>
+        <text x="352" y="395" text-anchor="middle" class="t-title">Human Response</text><text x="352" y="414" text-anchor="middle" class="t-sub">“สร้าง Note ID 8 สำเร็จแล้ว”</text>
+
+        <!-- error branch -->
+        <rect x="650" y="218" width="204" height="42" rx="8" class="opaque"/><rect x="650" y="218" width="204" height="42" rx="8" class="security"/>
+        <text x="752" y="244" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="700">Invalid input → actionable error</text>
+      </svg>
+    </div>
+    <div class="insights">
+      <div class="insight accent-cyan"><b>NATURAL LANGUAGE → TOOL</b><span>AI host เลือก tool แต่ Go service ยังคงเป็นเจ้าของ business rules</span></div>
+      <div class="insight accent-green"><b>VALIDATE BEFORE WRITE</b><span>ข้อมูลผิดหยุดที่ domain และไม่แตะฐานข้อมูล</span></div>
+      <div class="insight accent-purple"><b>STRUCTURED ROUND TRIP</b><span>ผลลัพธ์มี schema ชัดเจน ก่อน AI แปลงเป็นภาษามนุษย์</span></div>
+    </div>
+    <footer><span>BUSINESS FLOW · GO NOTES MCP</span><span>QUESTION: USER → SYSTEM FLOW</span></footer>
+  </section>
+
+  <!-- 03: DATA MODEL -->
+  <section class="sheet">
+    <header class="topline">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>GO NOTES MCP / DATA</div>
+        <h1>Database Data Model</h1>
+        <p class="subtitle">โมเดลเล็กแต่มี integrity ครบ: identity, constraints, timestamps และ migration history</p>
+      </div>
+      <div class="page-no">03 / 05</div>
+    </header>
+    <div class="diagram">
+      <svg viewBox="0 0 1184 478" role="img" aria-label="Database data model for notes and schema migrations">
+        <defs><pattern id="grid3" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern></defs>
+        <rect width="1184" height="478" fill="url(#grid3)"/>
+        <rect x="711" y="209" width="70" height="44" rx="8" fill="rgba(30,41,59,.70)" stroke="#475569"/>
+        <text x="746" y="228" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">SEPARATE</text><text x="746" y="242" text-anchor="middle" fill="#64748b" font-size="8">metadata</text>
+
+        <!-- notes table -->
+        <rect x="72" y="46" width="618" height="374" rx="14" class="opaque"/><rect x="72" y="46" width="618" height="374" rx="14" class="data"/>
+        <rect x="72" y="46" width="618" height="58" rx="14" fill="rgba(124,58,237,.30)"/><path d="M72 90H690" stroke="#6d28d9"/>
+        <circle cx="101" cy="75" r="10" fill="#7c3aed"/><text x="122" y="81" class="t-title">notes</text><text x="650" y="80" text-anchor="end" fill="#a78bfa" font-size="10" font-weight="700">BUSINESS DATA</text>
+
+        <text x="100" y="134" fill="#fbbf24" font-size="11" font-weight="700">PK</text><text x="142" y="134" class="t-mono">id</text><text x="328" y="134" class="t-small">BIGINT · IDENTITY</text><text x="640" y="134" text-anchor="end" class="t-small">generated by database</text>
+        <line x1="98" y1="150" x2="664" y2="150" stroke="#312e81"/>
+        <text x="142" y="179" class="t-mono">title</text><text x="328" y="179" class="t-small">TEXT · NOT NULL</text><text x="640" y="179" text-anchor="end" fill="#c4b5fd" font-size="10">trimmed value ≠ empty · max 200</text>
+        <line x1="98" y1="195" x2="664" y2="195" stroke="#312e81"/>
+        <text x="142" y="224" class="t-mono">content</text><text x="328" y="224" class="t-small">TEXT · NOT NULL</text><text x="640" y="224" text-anchor="end" fill="#c4b5fd" font-size="10">default '' · max 10,000</text>
+        <line x1="98" y1="240" x2="664" y2="240" stroke="#312e81"/>
+        <text x="142" y="269" class="t-mono">created_at</text><text x="328" y="269" class="t-small">TIMESTAMPTZ</text><text x="640" y="269" text-anchor="end" class="t-small">default NOW()</text>
+        <line x1="98" y1="285" x2="664" y2="285" stroke="#312e81"/>
+        <text x="142" y="314" class="t-mono">updated_at</text><text x="328" y="314" class="t-small">TIMESTAMPTZ</text><text x="640" y="314" text-anchor="end" class="t-small">updated on PATCH</text>
+        <rect x="98" y="342" width="566" height="50" rx="8" fill="rgba(30,41,59,.55)" stroke="#475569"/>
+        <text x="117" y="364" fill="#94a3b8" font-size="10" font-weight="700">DEFENSE IN DEPTH</text><text x="117" y="381" fill="#64748b" font-size="10">Go domain validates first · PostgreSQL constraints protect persisted data</text>
+
+        <!-- schema migrations -->
+        <rect x="802" y="102" width="310" height="258" rx="14" class="opaque"/><rect x="802" y="102" width="310" height="258" rx="14" class="infra"/>
+        <rect x="802" y="102" width="310" height="58" rx="14" fill="rgba(120,53,15,.32)"/><path d="M802 148H1112" stroke="#92400e"/>
+        <circle cx="830" cy="131" r="10" fill="#d97706"/><text x="852" y="137" class="t-title">schema_migrations</text>
+        <text x="830" y="194" fill="#fbbf24" font-size="11" font-weight="700">PK</text><text x="872" y="194" class="t-mono">version</text><text x="1076" y="194" text-anchor="end" class="t-small">BIGINT</text>
+        <line x1="828" y1="210" x2="1086" y2="210" stroke="#78350f"/>
+        <text x="872" y="241" class="t-mono">name</text><text x="1076" y="241" text-anchor="end" class="t-small">TEXT</text>
+        <line x1="828" y1="257" x2="1086" y2="257" stroke="#78350f"/>
+        <text x="872" y="288" class="t-mono">applied_at</text><text x="1076" y="288" text-anchor="end" class="t-small">TIMESTAMPTZ</text>
+        <rect x="828" y="310" width="258" height="28" rx="6" fill="rgba(251,191,36,.08)" stroke="#92400e"/><text x="957" y="329" text-anchor="middle" fill="#fbbf24" font-size="9">001 create notes · 002 add constraints</text>
+
+        <text x="957" y="392" text-anchor="middle" fill="#64748b" font-size="10">ไม่มี business relationship ระหว่างสองตาราง</text>
+        <text x="957" y="409" text-anchor="middle" fill="#475569" font-size="9">schema_migrations เป็น operational metadata เท่านั้น</text>
+      </svg>
+    </div>
+    <div class="insights">
+      <div class="insight accent-purple"><b>SINGLE SOURCE OF TRUTH</b><span>PostgreSQL สร้าง ID และเก็บ timestamps ของข้อมูลถาวร</span></div>
+      <div class="insight accent-green"><b>INTEGRITY AT TWO LEVELS</b><span>Domain errors อ่านง่าย ขณะที่ DB constraints ป้องกันข้อมูลหลุด</span></div>
+      <div class="insight accent-amber"><b>FORWARD MIGRATIONS</b><span>version table และ advisory lock ทำให้หลาย process เริ่มพร้อมกันได้</span></div>
+    </div>
+    <footer><span>GO NOTES MCP · PORTFOLIO</span><span>QUESTION: “ข้อมูลเก็บยังไงและสัมพันธ์กันยังไง?”</span></footer>
+  </section>
+
+  <!-- 04: API FLOW -->
+  <section class="sheet">
+    <header class="topline">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>GO NOTES MCP / REQUEST LIFECYCLE</div>
+        <h1>API Flow — POST /notes</h1>
+        <p class="subtitle">หนึ่ง request ตั้งแต่ transport validation จนถึง SQL และ response mapping</p>
+      </div>
+      <div class="page-no">04 / 05</div>
+    </header>
+    <div class="diagram">
+      <svg viewBox="0 0 1184 478" role="img" aria-label="HTTP POST notes API request flow">
+        <defs><pattern id="grid4" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern><marker id="a4" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#64748b"/></marker><marker id="r4" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#fb7185"/></marker></defs>
+        <rect width="1184" height="478" fill="url(#grid4)"/>
+        <!-- primary flow arrows -->
+        <path d="M164 149H206" class="line" marker-end="url(#a4)"/><path d="M358 149H400" class="line" marker-end="url(#a4)"/><path d="M552 149H594" class="line" marker-end="url(#a4)"/><path d="M746 149H788" class="line" marker-end="url(#a4)"/><path d="M940 149H982" class="line" marker-end="url(#a4)"/>
+        <path d="M1058 194V224Q1058 246 1036 246H896V244" class="line" marker-end="url(#a4)"/><path d="M820 292H726" class="line" marker-end="url(#a4)"/><path d="M572 292H478" class="line" marker-end="url(#a4)"/>
+        <!-- error branches -->
+        <path d="M282 194V367" class="line-red" marker-end="url(#r4)"/><path d="M476 194V367" class="line-red" marker-end="url(#r4)"/><path d="M670 194V367" class="line-red" marker-end="url(#r4)"/><path d="M1058 194V367" class="line-red" marker-end="url(#r4)"/>
+
+        <rect x="26" y="104" width="138" height="90" rx="10" class="opaque"/><rect x="26" y="104" width="138" height="90" rx="10" class="ext"/>
+        <text x="95" y="132" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">REQUEST</text><text x="95" y="154" text-anchor="middle" class="t-mono">POST /notes</text><text x="95" y="175" text-anchor="middle" class="t-small">JSON body</text>
+
+        <rect x="206" y="104" width="152" height="90" rx="10" class="opaque"/><rect x="206" y="104" width="152" height="90" rx="10" class="front"/>
+        <text x="282" y="132" text-anchor="middle" class="t-title">Transport Guard</text><text x="282" y="154" text-anchor="middle" class="t-sub">Content-Type JSON</text><text x="282" y="175" text-anchor="middle" class="t-small">body ≤ 1 MB</text>
+
+        <rect x="400" y="104" width="152" height="90" rx="10" class="opaque"/><rect x="400" y="104" width="152" height="90" rx="10" class="front"/>
+        <text x="476" y="132" text-anchor="middle" class="t-title">Decode JSON</text><text x="476" y="154" text-anchor="middle" class="t-sub">one object only</text><text x="476" y="175" text-anchor="middle" class="t-small">unknown fields rejected</text>
+
+        <rect x="594" y="104" width="152" height="90" rx="10" class="opaque"/><rect x="594" y="104" width="152" height="90" rx="10" class="back"/>
+        <text x="670" y="132" text-anchor="middle" class="t-title">Service.Create</text><text x="670" y="154" text-anchor="middle" class="t-sub">note.New()</text><text x="670" y="175" text-anchor="middle" class="t-small">domain validation</text>
+
+        <rect x="788" y="104" width="152" height="90" rx="10" class="opaque"/><rect x="788" y="104" width="152" height="90" rx="10" class="data"/>
+        <text x="864" y="132" text-anchor="middle" class="t-title">Repository.Save</text><text x="864" y="154" text-anchor="middle" class="t-sub">port → adapter</text><text x="864" y="175" text-anchor="middle" class="t-small">pgxpool</text>
+
+        <rect x="982" y="104" width="152" height="90" rx="10" class="opaque"/><rect x="982" y="104" width="152" height="90" rx="10" class="data"/>
+        <text x="1058" y="132" text-anchor="middle" class="t-title">PostgreSQL</text><text x="1058" y="154" text-anchor="middle" class="t-mono">INSERT RETURNING</text><text x="1058" y="175" text-anchor="middle" class="t-small">id + stored values</text>
+
+        <!-- response path -->
+        <rect x="820" y="246" width="152" height="92" rx="10" class="opaque"/><rect x="820" y="246" width="152" height="92" rx="10" class="back"/>
+        <text x="896" y="276" text-anchor="middle" class="t-title">Saved Note</text><text x="896" y="299" text-anchor="middle" class="t-sub">domain object</text><text x="896" y="318" text-anchor="middle" class="t-small">wrapped errors preserved</text>
+        <rect x="572" y="246" width="152" height="92" rx="10" class="opaque"/><rect x="572" y="246" width="152" height="92" rx="10" class="front"/>
+        <text x="648" y="276" text-anchor="middle" class="t-title">Map Response</text><text x="648" y="299" text-anchor="middle" class="t-mono">noteResponse</text><text x="648" y="318" text-anchor="middle" class="t-small">no domain leakage</text>
+        <rect x="324" y="246" width="152" height="92" rx="10" class="opaque"/><rect x="324" y="246" width="152" height="92" rx="10" class="ext"/>
+        <text x="400" y="276" text-anchor="middle" fill="#34d399" font-size="15" font-weight="800">201 CREATED</text><text x="400" y="300" text-anchor="middle" class="t-mono">application/json</text><text x="400" y="320" text-anchor="middle" class="t-small">{ id, title, content }</text>
+
+        <!-- status strip -->
+        <rect x="144" y="367" width="896" height="72" rx="11" fill="rgba(136,19,55,.18)" stroke="#881337"/>
+        <text x="170" y="391" fill="#fb7185" font-size="10" font-weight="800">CONTROLLED ERROR MAPPING</text>
+        <rect x="170" y="404" width="178" height="24" rx="5" fill="#1e293b"/><text x="259" y="421" text-anchor="middle" fill="#fecdd3" font-size="10"><tspan font-weight="800">415</tspan> wrong content type</text>
+        <rect x="364" y="404" width="178" height="24" rx="5" fill="#1e293b"/><text x="453" y="421" text-anchor="middle" fill="#fecdd3" font-size="10"><tspan font-weight="800">413</tspan> body too large</text>
+        <rect x="558" y="404" width="178" height="24" rx="5" fill="#1e293b"/><text x="647" y="421" text-anchor="middle" fill="#fecdd3" font-size="10"><tspan font-weight="800">400</tspan> invalid JSON/domain</text>
+        <rect x="752" y="404" width="178" height="24" rx="5" fill="#1e293b"/><text x="841" y="421" text-anchor="middle" fill="#fecdd3" font-size="10"><tspan font-weight="800">500</tspan> infrastructure error</text>
+      </svg>
+    </div>
+    <div class="insights">
+      <div class="insight accent-cyan"><b>FAIL FAST AT THE EDGE</b><span>ตรวจ protocol และ JSON ก่อนเรียก application layer</span></div>
+      <div class="insight accent-green"><b>DOMAIN OWNS RULES</b><span>Handler ไม่ตัดสิน business validity เอง แต่แปลง domain error เป็น HTTP</span></div>
+      <div class="insight accent-red"><b>SAFE ERROR CONTRACT</b><span>Client ได้ status ที่ชัดเจน โดยไม่รั่วรายละเอียดฐานข้อมูล</span></div>
+    </div>
+    <footer><span>GO NOTES MCP · PORTFOLIO</span><span>QUESTION: “Request เข้ามาแล้ว backend ทำอะไร?”</span></footer>
+  </section>
+
+  <!-- 05: DEPLOYMENT -->
+  <section class="sheet">
+    <header class="topline">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>GO NOTES MCP / RUNTIME</div>
+        <h1>Local Deployment Topology</h1>
+        <p class="subtitle">process boundaries, protocols, ports และ configuration ตามระบบที่รันจริง</p>
+      </div>
+      <div class="page-no">05 / 05</div>
+    </header>
+    <div class="diagram">
+      <svg viewBox="0 0 1184 478" role="img" aria-label="Local deployment topology with Codex, Go processes, and PostgreSQL in Docker">
+        <defs><pattern id="grid5" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern><marker id="a5" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#64748b"/></marker><marker id="c5" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#22d3ee"/></marker><marker id="p5" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#a78bfa"/></marker><marker id="r5" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#fb7185"/></marker></defs>
+        <rect width="1184" height="478" fill="url(#grid5)"/>
+        <!-- arrows first -->
+        <path d="M284 160H394" class="line-cyan" marker-end="url(#c5)"/><path d="M284 325H394" class="line-cyan" marker-end="url(#c5)"/>
+        <path d="M580 160H728Q750 160 750 182V230" class="line-purple" marker-end="url(#p5)"/><path d="M580 325H728Q750 325 750 303V258" class="line-purple" marker-end="url(#p5)"/>
+        <path d="M1038 184H1008V112H650Q630 112 630 132V241H576" class="line-red" marker-end="url(#r5)"/>
+
+        <!-- machine boundary -->
+        <rect x="24" y="34" width="1136" height="406" rx="16" fill="rgba(15,23,42,.20)" stroke="#475569" stroke-dasharray="8 5"/>
+        <text x="42" y="56" fill="#94a3b8" font-size="10" font-weight="800">WINDOWS DEVELOPER WORKSTATION</text>
+
+        <!-- client zone -->
+        <rect x="52" y="76" width="258" height="328" rx="14" class="layer"/><text x="70" y="98" fill="#94a3b8" font-size="10" font-weight="700">CLIENTS / HOST</text>
+        <rect x="82" y="116" width="202" height="88" rx="10" class="opaque"/><rect x="82" y="116" width="202" height="88" rx="10" class="ext"/>
+        <text x="183" y="145" text-anchor="middle" class="t-title">Codex Desktop</text><text x="183" y="168" text-anchor="middle" class="t-sub">AI host + MCP client</text><text x="183" y="187" text-anchor="middle" fill="#22d3ee" font-size="10">spawns server on demand</text>
+        <rect x="82" y="281" width="202" height="88" rx="10" class="opaque"/><rect x="82" y="281" width="202" height="88" rx="10" class="ext"/>
+        <text x="183" y="310" text-anchor="middle" class="t-title">HTTP Client</text><text x="183" y="333" text-anchor="middle" class="t-sub">PowerShell / Browser / App</text><text x="183" y="352" text-anchor="middle" fill="#22d3ee" font-size="10">localhost:8080</text>
+
+        <!-- Go processes -->
+        <rect x="354" y="76" width="270" height="328" rx="14" class="layer"/><text x="372" y="98" fill="#34d399" font-size="10" font-weight="700">GO PROCESSES</text>
+        <rect x="394" y="116" width="186" height="88" rx="10" class="opaque"/><rect x="394" y="116" width="186" height="88" rx="10" class="back"/>
+        <text x="487" y="143" text-anchor="middle" class="t-title">go-notes-mcp.exe</text><text x="487" y="165" text-anchor="middle" class="t-mono">cmd/mcp</text><text x="487" y="185" text-anchor="middle" fill="#34d399" font-size="10">stdio · NO NETWORK PORT</text>
+        <rect x="394" y="281" width="186" height="88" rx="10" class="opaque"/><rect x="394" y="281" width="186" height="88" rx="10" class="back"/>
+        <text x="487" y="308" text-anchor="middle" class="t-title">Go HTTP API</text><text x="487" y="330" text-anchor="middle" class="t-mono">cmd/api</text><text x="487" y="350" text-anchor="middle" fill="#34d399" font-size="10">TCP :8080</text>
+        <rect x="400" y="224" width="174" height="34" rx="7" fill="rgba(6,78,59,.25)" stroke="#166534"/><text x="487" y="246" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">shared app bootstrap</text>
+
+        <!-- Docker boundary -->
+        <rect x="676" y="76" width="310" height="328" rx="14" fill="rgba(120,53,15,.08)" stroke="#fbbf24" stroke-dasharray="7 5"/><text x="694" y="98" fill="#fbbf24" font-size="10" font-weight="700">DOCKER DESKTOP</text>
+        <rect x="724" y="194" width="232" height="128" rx="12" class="opaque"/><rect x="724" y="194" width="232" height="128" rx="12" class="data"/>
+        <text x="840" y="226" text-anchor="middle" class="t-title">PostgreSQL 18</text><text x="840" y="250" text-anchor="middle" class="t-mono">container: go-mcp-postgres</text><text x="840" y="274" text-anchor="middle" fill="#a78bfa" font-size="11">localhost:5432</text><text x="840" y="298" text-anchor="middle" class="t-small">named volume: postgres_data</text>
+        <rect x="710" y="344" width="260" height="34" rx="7" fill="rgba(251,191,36,.08)" stroke="#92400e"/><text x="840" y="366" text-anchor="middle" fill="#fbbf24" font-size="10">compose.yaml · health check · persistent volume</text>
+
+        <!-- config -->
+        <rect x="1038" y="146" width="98" height="196" rx="11" class="opaque"/><rect x="1038" y="146" width="98" height="196" rx="11" class="security"/>
+        <text x="1087" y="175" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">CONFIG</text>
+        <text x="1087" y="207" text-anchor="middle" fill="#fda4af" font-size="9">DATABASE_URL</text><text x="1087" y="228" text-anchor="middle" fill="#fda4af" font-size="9">HTTP_ADDRESS</text><text x="1087" y="249" text-anchor="middle" fill="#fda4af" font-size="9">MAX_BODY</text>
+        <line x1="1055" y1="268" x2="1119" y2="268" stroke="#9f1239"/>
+        <text x="1087" y="292" text-anchor="middle" fill="#fb7185" font-size="9">.env ignored</text><text x="1087" y="311" text-anchor="middle" fill="#fb7185" font-size="9">by Git</text>
+
+        <!-- labels -->
+        <text x="338" y="150" text-anchor="middle" class="t-small">stdio</text><text x="338" y="315" text-anchor="middle" class="t-small">HTTP</text>
+        <text x="662" y="150" text-anchor="middle" class="t-small">pgx</text><text x="662" y="315" text-anchor="middle" class="t-small">pgx</text><text x="832" y="103" text-anchor="middle" fill="#fb7185" font-size="9">environment at process startup</text>
+      </svg>
+    </div>
+    <div class="insights">
+      <div class="insight accent-cyan"><b>MCP USES STDIO</b><span>Codex เปิด process เอง จึงไม่มี MCP port หรือ HTTP listener</span></div>
+      <div class="insight accent-purple"><b>SHARED DATABASE</b><span>HTTP API และ MCP server เป็นคนละ process แต่ใช้ PostgreSQL เดียวกัน</span></div>
+      <div class="insight accent-red"><b>CONFIG OUTSIDE CODE</b><span>credentials มาจาก environment; .env ไม่ถูก commit ขึ้น Git</span></div>
+    </div>
+    <footer><span>GO NOTES MCP · PORTFOLIO</span><span>QUESTION: “ระบบรันที่ไหนและคุยกันอย่างไร?”</span></footer>
+  </section>
+
+</body>
+</html>
