@@ -10,6 +10,8 @@ AI host -> MCP server -> Go service -> Repository -> PostgreSQL
 ## Run locally
 
 ```powershell
+Copy-Item .env.example .env
+# แก้ POSTGRES_PASSWORD ใน .env ก่อนเริ่มฐานข้อมูล
 docker compose up -d
 $env:DATABASE_URL = "postgres://gomcp:YOUR_PASSWORD@localhost:5432/gomcp?sslmode=disable"
 go run ./cmd/api
